@@ -44,10 +44,13 @@ public class AgendaView {
 
         System.out.print("Escolha uma opção: ");
 
-        int opcao = sc.nextInt();
-        sc.nextLine();
+        String entrada = sc.nextLine();
 
-        return opcao;
+        try {
+            return Integer.parseInt(entrada.trim());
+        } catch (NumberFormatException e) {
+            return -1; // entrada invalida: cai no default do switch
+        }
     }
     
     public void iniciar() {

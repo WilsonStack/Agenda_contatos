@@ -1,13 +1,18 @@
 # Java
 *.class
+bin/
+out/
+
+# IntelliJ IDEA
+.idea/
+*.iml
 
 # Eclipse
-bin/
 .metadata/
 .settings/
+.classpath
+.project
 
-# macOS
+# Sistema
 .DS_Store
-
-# Arquivos temporários
 *.log

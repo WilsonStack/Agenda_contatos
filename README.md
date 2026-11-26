@@ -1,115 +1,132 @@
-# Agenda de Contatos
+# :ledger: Agenda de Contatos
 
-Aplicação desenvolvida em **Java** para gerenciamento de contatos, construída de forma incremental como parte das atividades da disciplina de **Programação Orientada a Objetos (POO)**.
+> **IFCE – Campus Maranguape** · Disciplina de **Programação Orientada a Objetos (POO)**
 
-O projeto acompanha a evolução dos conceitos de programação, desde a utilização de variáveis e estruturas de dados até a aplicação de princípios de orientação a objetos, organização em camadas, persistência e interfaces gráficas.
+![Java](https://img.shields.io/badge/Java-17%2B-orange?style=flat-square&logo=openjdk)
+![IFCE](https://img.shields.io/badge/IFCE-Campus%20Maranguape-green?style=flat-square)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-v5.1.0-blue?style=flat-square)
+![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-lightgrey?style=flat-square)
 
-**Versão atual: V5.1.0 — MVC Completo**
+---
 
-## Objetivo
+## :pushpin: Sobre o projeto
 
-Desenvolver uma aplicação que permita cadastrar, listar, pesquisar, atualizar e excluir contatos, aplicando progressivamente os conceitos estudados na disciplina.
+Aplicação de terminal em **Java** para cadastrar, listar, pesquisar, atualizar e excluir contatos (nome, celular e e-mail).
 
-## Funcionalidades
+O projeto foi construído de forma **incremental**: cada versão parte da anterior e acrescenta um conceito novo da disciplina, indo de variáveis simples até o padrão **MVC** com persistência em arquivo usando **DAO**.
 
-- Adicionar contatos.
-- Listar contatos cadastrados.
-- Pesquisar contatos.
-- Atualizar informações.
-- Excluir contatos.
-- Salvar contatos em arquivo TXT.
-- Recuperar contatos automaticamente ao iniciar a aplicação.
-- Apresentar informações sobre o sistema.
+Este repositório contém a **versão atual (V5.1.0)**. As versões antigas, em pastas separadas (`v0.0.0` até `v3.3.0`), estão na branch [`backup-pastas-separadas`](https://github.com/wilsonStack/Agenda_contatos/tree/backup-pastas-separadas).
 
-Cada contato possui os seguintes atributos:
+---
 
-- Nome
-- Celular
-- E-mail
+## :sparkles: Funcionalidades
 
-## Tecnologias utilizadas
+| Funcionalidade | O que faz | Onde fica |
+| :--- | :--- | :--- |
+| **Adicionar** | Cadastra um contato com nome, celular e e-mail | `AgendaController.adicionarContato()` |
+| **Listar** | Mostra todos os contatos cadastrados | `AgendaController.listarContatos()` |
+| **Pesquisar** | Busca um contato pelo nome (sem diferenciar maiúsculas e minúsculas) | `AgendaController.pesquisarContato()` |
+| **Atualizar** | Substitui nome, celular e e-mail de um contato existente | `AgendaController.atualizarContato()` |
+| **Excluir** | Remove um contato depois de pedir confirmação (S/N) | `AgendaController.excluirContato()` |
+| **Carregar** | Lê os contatos de `contatos.txt` ao iniciar | `ContatoDAO.carregarContatos()` |
+| **Salvar** | Grava os contatos em `contatos.txt` ao escolher **Sair** | `ContatoDAO.salvarContatos()` |
+| **Sobre** | Mostra informações do sistema | `AgendaView.mostrarSobre()` |
 
-- Java
-- Programação Orientada a Objetos
-- Collections Framework (`List` e `ArrayList`)
-- Manipulação de arquivos TXT
-- Tratamento de exceções
-- Padrão DAO (Data Access Object)
-- Padrão MVC (Model-View-Controller)
-- Git e GitHub
-
-## Estrutura do projeto
+Menu exibido no terminal:
 
 ```text
-AgendaContatos/
+1 - Adicionar contato
+2 - Listar contatos
+3 - Procurar contato
+4 - Alterar contato
+5 - Excluir contato
+6 - Sair
+7 - Sobre
+```
+
+---
+
+## :rocket: Como executar
+
+**Requisito:** JDK 17 ou superior.
+
+### Pela IDE (IntelliJ IDEA ou Eclipse)
+
+1. Abra a pasta do projeto na IDE.
+2. Se a IDE pedir, marque a pasta `src` como pasta de código-fonte.
+3. Execute o método `main()` da classe `br.edu.principal.Principal`.
+
+### Pelo terminal
+
+Na raiz do projeto, compile:
+
+```bash
+javac -d bin src/br/edu/modelo/Contato.java src/br/edu/dao/ContatoDAO.java src/br/edu/controle/AgendaController.java src/br/edu/visao/AgendaView.java src/br/edu/principal/Principal.java
+```
+
+Depois execute:
+
+```bash
+java -cp bin br.edu.principal.Principal
+```
+
+> **Importante:** execute a partir da raiz do projeto. O arquivo `contatos.txt` é procurado na pasta de onde o programa foi iniciado.
+
+---
+
+## :card_index_dividers: Estrutura do projeto
+
+```text
+Agenda_contatos/
 ├── src/
 │   └── br/
 │       └── edu/
 │           ├── principal/
-│           │   └── Principal.java
+│           │   └── Principal.java          # Ponto de entrada (main)
 │           ├── modelo/
-│           │   └── Contato.java
+│           │   └── Contato.java            # Model
 │           ├── visao/
-│           │   └── AgendaView.java
+│           │   └── AgendaView.java         # View
 │           ├── controle/
-│           │   └── AgendaController.java
+│           │   └── AgendaController.java   # Controller
 │           └── dao/
-│               └── ContatoDAO.java
-├── contatos.txt
+│               └── ContatoDAO.java         # Persistência em arquivo
+├── contatos.txt                            # Dados de exemplo
+├── LICENSE
 └── README.md
 ```
 
-O arquivo `contatos.txt` é utilizado para armazenar os dados e será criado durante a gravação, caso ainda não exista.
+---
 
-## Organização das classes
+## :building_construction: Arquitetura (MVC + DAO)
 
-| Classe | Responsabilidade |
-|---|---|
-| `Principal` | Inicializar e conectar os componentes da aplicação. |
-| `Contato` | Representar os dados de um contato (Model). |
-| `AgendaView` | Controlar o menu, receber informações e apresentar resultados (View). |
-| `AgendaController` | Executar as operações do CRUD e coordenar a persistência (Controller). |
-| `ContatoDAO` | Realizar a leitura e gravação dos contatos em arquivo (DAO). |
+```text
+Principal  (cria os objetos, conecta as dependências e chama view.iniciar())
+   │
+   ├── AgendaView (View)          → menu, leitura do teclado, mensagens na tela
+   │     └── AgendaController     → operações do CRUD sobre a lista de contatos
+   │           └── ContatoDAO     → leitura e gravação de contatos.txt
+   │
+   └── Contato (Model)            → entidade usada por todas as camadas
+```
 
-## V5.1.0 — MVC Completo
+| Classe | Pacote | Responsabilidade |
+| :--- | :--- | :--- |
+| `Principal` | `principal` | Cria a lista, o DAO, o Controller e a View, e inicia a aplicação |
+| `Contato` | `modelo` | Representa um contato: atributos privados, construtores, getters e setters |
+| `AgendaView` | `visao` | Controla o menu (`iniciar()`), lê os dados e mostra os resultados |
+| `AgendaController` | `controle` | Executa adicionar, listar, pesquisar, atualizar, excluir e salvar |
+| `ContatoDAO` | `dao` | Carrega e salva os contatos no arquivo informado no construtor |
 
-Nesta versão, aprimoramos a implementação do padrão arquitetural **MVC (Model-View-Controller)**, introduzido na V5.0.0.
+Fluxo de uma operação (exemplo: adicionar):
 
-Anteriormente, a classe `Principal` ainda controlava o menu e coordenava as chamadas entre a View e o Controller.
+```text
+Usuário escolhe 1 → AgendaView.executarInclusao() → lerContato()
+                  → AgendaController.adicionarContato(contato)
+                  → contato entra na List<Contato>
+```
 
-Agora, centralizamos a interação com o usuário na classe `AgendaView`, mantendo o `AgendaController` responsável pelas operações do CRUD e o `ContatoDAO` pela persistência dos dados.
-
-Essa reorganização reduz as responsabilidades da classe `Principal` e aprimora a separação entre os componentes da aplicação.
-
-### Principais alterações
-
-- Transferência do controle do menu para `AgendaView`.
-- Integração entre View e Controller por meio do construtor.
-- Criação de métodos para executar as operações do CRUD na View.
-- Centralização da entrada de dados e apresentação de mensagens.
-- Transferência das funcionalidades de apresentação da classe `Uteis` para `AgendaView`.
-- Simplificação da classe `Principal`.
-- Refinamento dos métodos do Controller.
-- Reutilização do método de pesquisa nas operações de atualização e exclusão.
-- Remoção de métodos e classes que deixaram de ser utilizados.
-- Manutenção da persistência em arquivos TXT utilizando DAO.
-- Validação das operações e da separação de responsabilidades.
-
-### Organização MVC
-
-O padrão MVC divide a aplicação em três componentes principais:
-
-| Componente | Responsabilidade | Implementação |
-|---|---|---|
-| **Model** | Representar os dados da aplicação. | `Contato` |
-| **View** | Receber informações, controlar o menu e apresentar resultados. | `AgendaView` |
-| **Controller** | Executar as operações sobre os contatos. | `AgendaController` |
-
-A classe `ContatoDAO` complementa essa organização, sendo responsável pela persistência dos dados.
-
-### Exemplo de utilização
-
-A classe `Principal` é responsável por inicializar e conectar os componentes da aplicação.
+A classe `Principal` só monta as peças e entrega o controle para a View:
 
 ```java
 List<Contato> contatos = new ArrayList<>();
@@ -117,11 +134,9 @@ List<Contato> contatos = new ArrayList<>();
 ContatoDAO dao = new ContatoDAO("contatos.txt");
 dao.carregarContatos(contatos);
 
-AgendaController controller =
-        new AgendaController(contatos, dao);
+AgendaController controller = new AgendaController(contatos, dao);
 
 Scanner sc = new Scanner(System.in);
-
 AgendaView view = new AgendaView(sc, controller);
 
 view.iniciar();
@@ -129,178 +144,82 @@ view.iniciar();
 sc.close();
 ```
 
-Observe que a classe `Principal` não precisa mais controlar o menu ou executar diretamente as operações do CRUD.
+---
 
-A View recebe uma referência ao Controller por meio do construtor:
+## :floppy_disk: Persistência
 
-```java
-public AgendaView(Scanner sc, AgendaController controller) {
-
-    this.sc = sc;
-    this.controller = controller;
-}
-```
-
-Essa associação permite que a View encaminhe as solicitações do usuário ao Controller.
-
-### Execução das operações
-
-Na V5.1.0, a classe `AgendaView` possui métodos responsáveis por organizar a interação necessária para cada operação.
-
-Exemplo de inclusão:
-
-```java
-public void executarInclusao() {
-
-    Contato contato = lerContato();
-
-    controller.adicionarContato(contato);
-
-    mostrarMensagem("Contato adicionado com sucesso!");
-}
-```
-
-A View recebe os dados, solicita a inclusão ao Controller e apresenta o resultado ao usuário.
-
-O Controller permanece responsável por modificar a coleção de contatos.
-
-### Controle do menu
-
-O controle do menu também passa a ser responsabilidade da classe `AgendaView`.
-
-```java
-public void iniciar() {
-
-    mostrarInicializacao();
-
-    int opcao;
-
-    do {
-
-        mostrarMenu();
-
-        opcao = selecionarOpcao();
-
-        switch (opcao) {
-
-            case 1 -> executarInclusao();
-
-            case 2 -> executarListagem();
-
-            case 3 -> executarPesquisa();
-
-            case 4 -> executarAtualizacao();
-
-            case 5 -> executarExclusao();
-
-            case 6 -> {
-                if (executarSaida()) {
-                    return;
-                }
-            }
-
-            case 7 -> mostrarSobre();
-
-            default -> mostrarMensagem("Opção inválida!");
-        }
-
-    } while (true);
-}
-```
-
-Dessa forma, a classe `Principal` apenas inicia a aplicação por meio de `view.iniciar()`.
-
-### Persistência dos dados
-
-A persistência continua sendo realizada pela classe `ContatoDAO`, utilizando o arquivo `contatos.txt` e o caractere `;` como separador.
-
-Exemplo:
+Os contatos ficam em `contatos.txt`, um por linha, no formato `nome;celular;email`:
 
 ```text
-Maria;85999999999;maria@email.com
-João;85988888888;joao@email.com
+Maria Souza;85999999999;maria@email.com
+João Lima;85988888888;joao@email.com
 ```
 
-Ao iniciar a aplicação, os contatos são carregados do arquivo para a coleção em memória.
+- **Ao iniciar:** o `ContatoDAO` lê o arquivo. Linhas que não têm exatamente 3 campos preenchidos são ignoradas, com o aviso `Registro inválido ignorado`.
+- **Ao sair (opção 6):** os contatos são gravados no arquivo. Se a gravação falhar, a aplicação avisa e continua aberta.
+- As alterações só são gravadas na opção **Sair**. Se o programa for fechado de outro jeito, as mudanças daquela execução se perdem.
 
-Ao selecionar a opção de saída, a View solicita ao Controller a gravação dos dados:
+---
 
-```java
-boolean salvou = controller.salvarContatos();
-```
+## :bar_chart: Evolução das versões
 
-O Controller encaminha a operação ao DAO:
+| Versão | Abordagem | Principais conceitos |
+| :--- | :--- | :--- |
+| **V0.0.0** | Variáveis | `Scanner`, `if/else`, `while`, um contato em memória |
+| **V0.1.0** | Arrays | Vetores, índices, `for`, capacidade fixa |
+| **V0.2.0** | `List` e `ArrayList` | Coleções dinâmicas: `add()`, `get()`, `remove()`, `size()` |
+| **V0.3.0** | CRUD completo | `set()` para alterar contatos |
+| **V1.0.0** | Modularização | Métodos estáticos no pacote `br.edu.principal` |
+| **V1.1.0** | Organização em classes | Classes `Agenda`, `Uteis` e `Principal` |
+| **V1.1.1** | Correção (patch) | Opção Sair e buffer do `Scanner` |
+| **V2.0.0** | Manipulação de arquivos | Introdução à manipulação de arquivos |
+| **V2.1.0** | Persistência em TXT | Classe `Persistencia` e arquivo `contatos.txt` |
+| **V3.0.0** | Classes e objetos | Classe `Contato` e operador `new` |
+| **V3.1.0** | Coleção de objetos | `List<Contato>`, `for-each` e Generics |
+| **V3.2.0** | CRUD com objetos | CRUD e persistência sobre `List<Contato>` |
+| **V3.3.0** | Encapsulamento | `private`, construtor, `this`, getters e setters |
+| **V4.0.0** | DAO e pacotes | `ContatoDAO`, organização em pacotes, `import` |
+| **V4.1.0** | DAO orientado a objetos | Construtor e métodos de instância, caminho do arquivo configurável |
+| **V5.0.0** | MVC | `AgendaController`, `AgendaView`, injeção de dependência, confirmação na exclusão |
+| **V5.1.0** :white_check_mark: | MVC completo | View controla o menu, métodos `executar*()`, `Principal` simplificada |
 
-```java
-public boolean salvarContatos() {
+<details>
+<summary><b>O que mudou na V5.1.0</b></summary>
 
-    return dao.salvarContatos(contatos);
-}
-```
+- O controle do menu saiu da `Principal` e foi para a `AgendaView` (método `iniciar()`).
+- A View recebe o Controller pelo construtor.
+- Cada operação do CRUD ganhou um método `executar*()` na View.
+- Entrada de dados e mensagens ficaram centralizadas na View.
+- As funções de apresentação da classe `Uteis` foram para a `AgendaView`, e `Uteis` foi removida.
+- A `Principal` ficou responsável só por criar e conectar os componentes.
+- Atualização e exclusão reutilizam o método de pesquisa.
+- A persistência em TXT com DAO foi mantida.
 
-Caso ocorra um erro durante a gravação, a aplicação apresenta uma mensagem e permanece em execução.
+</details>
 
-Assim, mantemos a separação entre interação com o usuário, operações do CRUD e persistência.
+---
 
-## Histórico de versões
+## :brain: Conceitos trabalhados
 
-| Versão | Descrição |
-|---|---|
-| **V0.0.0** | Introdução às variáveis e cadastro de um contato. |
-| **V0.1.0** | Utilização de arrays para armazenar contatos. |
-| **V0.2.0** | Introdução a `List` e `ArrayList`. |
-| **V0.3.0** | Implementação das operações do CRUD. |
-| **V1.0.0** | Modularização das funcionalidades em métodos. |
-| **V1.1.0** | Organização dos métodos em classes. |
-| **V1.1.1** | Correção do funcionamento da opção de saída. |
-| **V2.0.0** | Introdução à manipulação de arquivos. |
-| **V2.1.0** | Persistência dos contatos em arquivo TXT. |
-| **V3.0.0** | Introdução aos conceitos de classe e objeto. |
-| **V3.1.0** | Utilização de `ArrayList<Contato>`. |
-| **V3.2.0** | CRUD utilizando objetos. |
-| **V3.3.0** | Encapsulamento e aprimoramento da classe `Contato`. |
-| **V4.0.0** | Introdução ao padrão DAO e organização em pacotes. |
-| **V4.1.0** | DAO orientado a objetos, com construtor e métodos de instância. |
-| **V5.0.0** | Introdução ao padrão MVC e separação entre Model, View e Controller. |
-| **V5.1.0** | Consolidação do MVC, centralização das interações na View e simplificação da classe Principal. |
+- Padrão MVC e padrão DAO
+- Separação de responsabilidades e baixo acoplamento
+- Injeção de dependência por construtor
+- Encapsulamento
+- Coleções (`List` e `ArrayList`)
+- Leitura e gravação de arquivos com `java.io`
+- Tratamento de exceções com `try-with-resources`
+- Organização em pacotes e camadas
 
-## Conceitos trabalhados na V5.1.0
+---
 
-- Padrão arquitetural MVC.
-- Separação de responsabilidades.
-- Princípio da responsabilidade única.
-- Baixo acoplamento.
-- Associação entre objetos.
-- Injeção de dependências por construtor.
-- Encapsulamento.
-- Compartilhamento de referências.
-- Reutilização de métodos.
-- Refatoração de código.
-- Organização da aplicação em camadas.
-- Integração entre MVC e DAO.
-- Persistência de objetos em arquivos.
-- Tratamento de exceções.
-- Testes de regressão.
-- Validação arquitetural.
-
-## Execução
-
-Para executar o projeto:
-
-1. Instalar o Java JDK.
-2. Abrir o projeto em uma IDE Java, como o Eclipse.
-3. Localizar a classe `Principal`, no pacote `br.edu.principal`.
-4. Executar o método `main()`.
-5. Utilizar o menu apresentado no terminal.
-
-Os contatos serão carregados automaticamente quando o arquivo de dados estiver disponível.
-
-## Próxima versão
+## :crystal_ball: Próxima versão
 
 **V6.0.0 — JDBC + MySQL**
 
-Na próxima versão, vamos substituir a persistência em arquivos TXT por um banco de dados relacional **MySQL**, utilizando **JDBC (Java Database Connectivity)**.
+A persistência em TXT será trocada por um banco de dados **MySQL**, usando **JDBC**. A mudança fica concentrada na camada DAO: a View e o Controller continuam iguais. Essa é a vantagem de separar as responsabilidades.
 
-Vamos adaptar a classe `ContatoDAO` para realizar operações de leitura e gravação por meio de comandos SQL, preservando a organização MVC construída nas versões anteriores.
+---
 
-Essa evolução permitirá demonstrar uma das principais vantagens da separação de responsabilidades: modificar a tecnologia de persistência sem precisar reescrever a interface ou a lógica de interação com o usuário.
+## :page_facing_up: Licença
+
+Distribuído sob a licença MIT. Veja o arquivo [LICENSE](LICENSE).

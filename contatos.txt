@@ -1,7 +1,2 @@
-1;1;1
-2;2;2
-roger;4342;4324
-r;r;r
-w;w;w
-007;007;007
-42;42;42
+Maria Souza;85999999999;maria@email.com
+João Lima;85988888888;joao@email.com
