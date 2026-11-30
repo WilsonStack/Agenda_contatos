@@ -53,7 +53,8 @@ public class Principal {
 
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(null,
-                    "Erro na inicialização: " + e.getMessage() + "\nVerifique se o MySQL está em execução.",
+                    "Erro na inicialização: " + e.getMessage()
+                            + "\nVerifique se o MySQL está em execução e se o usuário e a senha da classe Conexao estão corretos.",
                     "Erro", JOptionPane.ERROR_MESSAGE);
         }
     }
