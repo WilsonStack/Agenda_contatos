@@ -1,0 +1,2 @@
+Main-Class: br.edu.principal.Principal
+Class-Path: lib/mysql-connector-j-26.10.0.jar

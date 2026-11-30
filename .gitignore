@@ -3,6 +3,10 @@
 bin/
 out/
 
+# Gerados pelo build.bat (V14)
+build/
+dist/
+
 # IntelliJ IDEA
 .idea/
 *.iml

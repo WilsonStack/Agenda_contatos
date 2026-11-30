@@ -5,7 +5,7 @@
 ![Java](https://img.shields.io/badge/Java-21-orange?style=flat-square&logo=openjdk)
 ![MySQL](https://img.shields.io/badge/MySQL-JDBC-blue?style=flat-square&logo=mysql&logoColor=white)
 ![IFCE](https://img.shields.io/badge/IFCE-Campus%20Maranguape-green?style=flat-square)
-![Versão](https://img.shields.io/badge/vers%C3%A3o-v13.0.0-blue?style=flat-square)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-v14.0.0-blue?style=flat-square)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-lightgrey?style=flat-square)
 
 ---
@@ -16,7 +16,7 @@ Aplicação em **Java**, com **interface gráfica (Swing)**, para gerenciar cont
 
 O projeto foi construído de forma **incremental**: cada versão parte da anterior e acrescenta um conceito novo da disciplina, indo de variáveis simples até o padrão **MVC** com persistência em banco de dados **MySQL** usando **JDBC** e **DAO**, e agora com uma janela feita em **Swing**.
 
-Este repositório contém a **versão atual (V13.0.0)**. As versões antigas, em pastas separadas (`v0.0.0` até `v3.3.0`), estão na branch [`backup-pastas-separadas`](https://github.com/wilsonStack/Agenda_contatos/tree/backup-pastas-separadas).
+Este repositório contém a **versão atual (V14.0.0)**. As versões antigas, em pastas separadas (`v0.0.0` até `v3.3.0`), estão na branch [`backup-pastas-separadas`](https://github.com/wilsonStack/Agenda_contatos/tree/backup-pastas-separadas).
 
 ---
 
@@ -57,6 +57,31 @@ O projeto usa Java tradicional, **sem Maven**. O `.jar` precisa estar nas biblio
 
 > **Importante:** o servidor MySQL precisa estar ligado antes de executar a aplicação.
 
+### Pelo executável (.jar)
+
+Na V14, o projeto gera um arquivo executável. Na raiz do projeto, no PowerShell:
+
+```powershell
+.\build.bat
+```
+
+O script compila o código e cria a pasta `dist/`:
+
+```text
+dist/
+├── AgendaContatos.jar
+└── lib/
+    └── mysql-connector-j-*.jar
+```
+
+Com o MySQL ligado, execute:
+
+```powershell
+java -jar dist\AgendaContatos.jar
+```
+
+> **Atenção:** a pasta `lib/` precisa ficar **ao lado** do `AgendaContatos.jar`, porque o `.jar` carrega o driver do MySQL de lá. Para levar o programa para outro computador, copie a pasta `dist` inteira. Nesse computador também são necessários o **Java 21** e o **MySQL**.
+
 ---
 
 ## :card_index_dividers: Estrutura do projeto
@@ -83,6 +108,8 @@ Agenda_contatos/
 │               └── InicializadorBanco.java   # Cria banco e tabela
 ├── lib/
 │   └── mysql-connector-j-*.jar               # Driver do MySQL
+├── build.bat                                 # Gera o executável (V14)
+├── manifest.txt                              # Classe principal e driver do .jar
 ├── LICENSE
 └── README.md
 ```
@@ -172,7 +199,8 @@ ORDER BY id;
 | **V10.0.0** | JDBC e MySQL | Banco de dados relacional, `Conexao`, `InicializadorBanco`, pesquisa por ID e nome |
 | **V11.0.0** | Interface gráfica Swing | `JFrame`, `JTable`, `AbstractTableModel`, eventos (`ActionListener`), `JOptionPane` |
 | **V12.0.0** | Swing + MySQL | CRUD completo na janela, seleção na tabela (`ListSelectionListener`), confirmação de exclusão, erros de conexão |
-| **V13.0.0** :white_check_mark: | Refinamento | Validação com expressões regulares (`Pattern`), remoção do código não usado, redução de repetição |
+| **V13.0.0** | Refinamento | Validação com expressões regulares (`Pattern`), remoção do código não usado, redução de repetição |
+| **V14.0.0** :white_check_mark: | Empacotamento | Compilação com `javac`, arquivo `.jar` executável (`jar`), `manifest.txt`, `build.bat` |
 
 > **Por que não existem V6.0.0 a V9.0.0?** Depois da V5.1.0, a disciplina antecipou herança, polimorfismo, classes abstratas e interfaces. Esses conteúdos foram estudados em atividades separadas e **não entraram no código da Agenda**. Por isso o projeto principal vai direto da V5.1.0 para a V10.0.0.
 
@@ -186,6 +214,17 @@ ORDER BY id;
 - A confirmação para criar o banco e a tabela passou a usar caixas de diálogo (`JOptionPane`).
 - A `Principal` abre a janela na thread do Swing (`SwingUtilities.invokeLater`).
 - O Controller, o DAO e o Model **não mudaram**: só a camada de apresentação foi trocada.
+
+</details>
+
+<details>
+<summary><b>O que mudou na V14.0.0</b></summary>
+
+- Criação do `build.bat`, que compila o projeto e gera o executável `dist/AgendaContatos.jar`.
+- Criação do `manifest.txt`, que informa ao Java qual classe iniciar (`br.edu.principal.Principal`) e onde está o driver do MySQL (`lib/`).
+- O script copia o driver para `dist/lib/`, ao lado do `.jar`.
+- As pastas `build/` e `dist/` são geradas a cada execução e ficam no `.gitignore`, fora do repositório.
+- O código da aplicação **não mudou**: só foi acrescentada a forma de distribuí-lo.
 
 </details>
 
@@ -250,9 +289,7 @@ ORDER BY id;
 
 ## :crystal_ball: Próxima versão
 
-**V14.0.0 — Empacotamento**
-
-Geração de um arquivo `.jar` executável da aplicação, com o driver do MySQL, e instruções para distribuir e executar o programa final.
+O roteiro do projeto termina na **V14.0.0**. Não há próxima versão prevista.
 
 ---
 
