@@ -5,7 +5,7 @@
 ![Java](https://img.shields.io/badge/Java-21-orange?style=flat-square&logo=openjdk)
 ![MySQL](https://img.shields.io/badge/MySQL-JDBC-blue?style=flat-square&logo=mysql&logoColor=white)
 ![IFCE](https://img.shields.io/badge/IFCE-Campus%20Maranguape-green?style=flat-square)
-![Versão](https://img.shields.io/badge/vers%C3%A3o-v11.0.0-blue?style=flat-square)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-v12.0.0-blue?style=flat-square)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-lightgrey?style=flat-square)
 
 ---
@@ -16,7 +16,7 @@ Aplicação em **Java**, com **interface gráfica (Swing)**, para gerenciar cont
 
 O projeto foi construído de forma **incremental**: cada versão parte da anterior e acrescenta um conceito novo da disciplina, indo de variáveis simples até o padrão **MVC** com persistência em banco de dados **MySQL** usando **JDBC** e **DAO**, e agora com uma janela feita em **Swing**.
 
-Este repositório contém a **versão atual (V11.0.0)**. As versões antigas, em pastas separadas (`v0.0.0` até `v3.3.0`), estão na branch [`backup-pastas-separadas`](https://github.com/wilsonStack/Agenda_contatos/tree/backup-pastas-separadas).
+Este repositório contém a **versão atual (V12.0.0)**. As versões antigas, em pastas separadas (`v0.0.0` até `v3.3.0`), estão na branch [`backup-pastas-separadas`](https://github.com/wilsonStack/Agenda_contatos/tree/backup-pastas-separadas).
 
 ---
 
@@ -32,7 +32,7 @@ Este repositório contém a **versão atual (V11.0.0)**. As versões antigas, em
 | **Criar banco** | Verifica `dbAgenda` e `tbContato` e pede autorização para criá-los | `InicializadorBanco` |
 | **Sobre** | Mostra informações do sistema | `AgendaView.mostrarSobre()` |
 
-> **Na V11**, a janela já permite **listar**, **pesquisar** (por ID ou nome) e **adicionar** contatos. **Atualizar** e **excluir** pela janela chegam na **V12.0.0**. A classe `AgendaView` (menu no terminal da V10) continua no projeto, mas não é mais usada pela `Principal`.
+> **Na janela (V12)**, é possível **listar**, **pesquisar** (por ID ou nome), **adicionar**, **atualizar** e **excluir** contatos. Para atualizar ou excluir, escolha o contato na tabela: os dados vão para o formulário. A exclusão pede confirmação. A classe `AgendaView` (menu no terminal da V10) continua no projeto, mas não é mais usada pela `Principal`.
 
 ---
 
@@ -168,7 +168,8 @@ ORDER BY id;
 | **V5.0.0** | MVC | `AgendaController`, `AgendaView`, injeção de dependência, confirmação na exclusão |
 | **V5.1.0** | MVC completo | View controla o menu, métodos `executar*()`, `Principal` simplificada |
 | **V10.0.0** | JDBC e MySQL | Banco de dados relacional, `Conexao`, `InicializadorBanco`, pesquisa por ID e nome |
-| **V11.0.0** :white_check_mark: | Interface gráfica Swing | `JFrame`, `JTable`, `AbstractTableModel`, eventos (`ActionListener`), `JOptionPane` |
+| **V11.0.0** | Interface gráfica Swing | `JFrame`, `JTable`, `AbstractTableModel`, eventos (`ActionListener`), `JOptionPane` |
+| **V12.0.0** :white_check_mark: | Swing + MySQL | CRUD completo na janela, seleção na tabela (`ListSelectionListener`), confirmação de exclusão, erros de conexão |
 
 > **Por que não existem V6.0.0 a V9.0.0?** Depois da V5.1.0, a disciplina antecipou herança, polimorfismo, classes abstratas e interfaces. Esses conteúdos foram estudados em atividades separadas e **não entraram no código da Agenda**. Por isso o projeto principal vai direto da V5.1.0 para a V10.0.0.
 
@@ -182,6 +183,18 @@ ORDER BY id;
 - A confirmação para criar o banco e a tabela passou a usar caixas de diálogo (`JOptionPane`).
 - A `Principal` abre a janela na thread do Swing (`SwingUtilities.invokeLater`).
 - O Controller, o DAO e o Model **não mudaram**: só a camada de apresentação foi trocada.
+
+</details>
+
+<details>
+<summary><b>O que mudou na V12.0.0</b></summary>
+
+- A janela ganhou os botões **Atualizar** e **Excluir**, que completam o CRUD.
+- Ao escolher uma linha da tabela (`ListSelectionListener`), os dados do contato vão para o formulário.
+- Atualizar e excluir usam o **ID** do contato escolhido, como no restante do projeto.
+- A exclusão pede confirmação com `JOptionPane`.
+- Os botões Atualizar e Excluir ficam desabilitados enquanto nenhum contato está escolhido.
+- As mensagens de erro do MySQL avisam quando o problema parece ser a conexão (MySQL desligado).
 
 </details>
 
@@ -219,9 +232,9 @@ ORDER BY id;
 
 ## :crystal_ball: Próxima versão
 
-**V12.0.0 — Swing + MySQL**
+**V13.0.0 — Refinamento**
 
-A janela vai ganhar **atualizar** e **excluir** (com confirmação), escolhendo o contato na tabela, e um tratamento melhor de erros de conexão com o MySQL.
+Revisão da arquitetura, da organização e da qualidade do código: validação dos campos, remoção do que não é mais usado e ajustes na estrutura do projeto.
 
 ---
 

@@ -39,6 +39,9 @@ public class AgendaFrame extends JFrame {
     private final JTextField txtCelular = new JTextField(20);
     private final JTextField txtEmail = new JTextField(20);
 
+    private final JButton btnAtualizar = new JButton("Atualizar");
+    private final JButton btnExcluir = new JButton("Excluir");
+
     private final JLabel lblStatus = new JLabel(" ");
 
     public AgendaFrame(AgendaController controller) {
@@ -46,6 +49,7 @@ public class AgendaFrame extends JFrame {
         this.controller = controller;
 
         montarTela();
+        atualizarBotoes();
         listarTodos();
     }
 
@@ -89,6 +93,13 @@ public class AgendaFrame extends JFrame {
         tabela.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tabela.setFillsViewportHeight(true);
 
+        // Ao escolher uma linha, os dados do contato vão para o formulário.
+        tabela.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                carregarSelecionado();
+            }
+        });
+
         return new JScrollPane(tabela);
     }
 
@@ -105,10 +116,14 @@ public class AgendaFrame extends JFrame {
         JButton btnLimpar = new JButton("Limpar campos");
 
         btnAdicionar.addActionListener(e -> adicionar());
+        btnAtualizar.addActionListener(e -> atualizar());
+        btnExcluir.addActionListener(e -> excluir());
         btnLimpar.addActionListener(e -> limparCampos());
 
         JPanel botoes = new JPanel(new FlowLayout(FlowLayout.LEFT));
         botoes.add(btnAdicionar);
+        botoes.add(btnAtualizar);
+        botoes.add(btnExcluir);
         botoes.add(btnLimpar);
 
         JPanel formulario = new JPanel(new BorderLayout(6, 6));
@@ -193,16 +208,123 @@ public class AgendaFrame extends JFrame {
         }
     }
 
+    // V12 - Atualizar o contato escolhido na tabela (identificado pelo ID).
+    private void atualizar() {
+        Contato escolhido = contatoSelecionado();
+
+        if (escolhido == null) {
+            JOptionPane.showMessageDialog(this, "Escolha um contato na tabela.",
+                    "Nenhum contato escolhido", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String nome = txtNome.getText().trim();
+
+        if (nome.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "O nome é obrigatório.",
+                    "Campo vazio", JOptionPane.WARNING_MESSAGE);
+            txtNome.requestFocus();
+            return;
+        }
+
+        Contato contato = new Contato(escolhido.getId(), nome,
+                txtCelular.getText().trim(), txtEmail.getText().trim());
+
+        try {
+            if (controller.atualizarContato(contato)) {
+                limparCampos();
+                listarTodos();
+                lblStatus.setText("Contato atualizado com sucesso.");
+            } else {
+                JOptionPane.showMessageDialog(this, "O contato não foi atualizado.",
+                        "Aviso", JOptionPane.WARNING_MESSAGE);
+            }
+        } catch (SQLException e) {
+            mostrarErro("Não foi possível atualizar o contato.", e);
+        }
+    }
+
+    // V12 - Excluir o contato escolhido na tabela, depois de confirmar.
+    private void excluir() {
+        Contato escolhido = contatoSelecionado();
+
+        if (escolhido == null) {
+            JOptionPane.showMessageDialog(this, "Escolha um contato na tabela.",
+                    "Nenhum contato escolhido", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        int resposta = JOptionPane.showConfirmDialog(this,
+                "Excluir o contato \"" + escolhido.getNome() + "\" (ID " + escolhido.getId() + ")?",
+                "Confirmar exclusão", JOptionPane.YES_NO_OPTION);
+
+        if (resposta != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        try {
+            if (controller.excluirContato(escolhido.getId())) {
+                limparCampos();
+                listarTodos();
+                lblStatus.setText("Contato excluído com sucesso.");
+            } else {
+                JOptionPane.showMessageDialog(this, "O contato não foi excluído.",
+                        "Aviso", JOptionPane.WARNING_MESSAGE);
+            }
+        } catch (SQLException e) {
+            mostrarErro("Não foi possível excluir o contato.", e);
+        }
+    }
+
+    // Devolve o contato da linha escolhida, ou null se nenhuma estiver escolhida.
+    private Contato contatoSelecionado() {
+        int linha = tabela.getSelectedRow();
+
+        if (linha < 0) {
+            return null;
+        }
+
+        return tabelaModelo.getContato(linha);
+    }
+
+    private void carregarSelecionado() {
+        Contato c = contatoSelecionado();
+
+        if (c != null) {
+            txtNome.setText(c.getNome());
+            txtCelular.setText(c.getCelular());
+            txtEmail.setText(c.getEmail());
+        }
+
+        atualizarBotoes();
+    }
+
+    // Atualizar e Excluir só funcionam com um contato escolhido.
+    private void atualizarBotoes() {
+        boolean temEscolhido = tabela.getSelectedRow() >= 0;
+
+        btnAtualizar.setEnabled(temEscolhido);
+        btnExcluir.setEnabled(temEscolhido);
+    }
+
     private void limparCampos() {
         txtNome.setText("");
         txtCelular.setText("");
         txtEmail.setText("");
         tabela.clearSelection();
+        atualizarBotoes();
         txtNome.requestFocus();
     }
 
     private void mostrarErro(String mensagem, SQLException e) {
-        JOptionPane.showMessageDialog(this, mensagem + "\nMotivo: " + e.getMessage(),
+        String dica = "";
+
+        // Códigos SQLState que começam com "08" indicam falha de conexão.
+        if (e.getSQLState() != null && e.getSQLState().startsWith("08")) {
+            dica = "\nVerifique se o MySQL está em execução.";
+        }
+
+        JOptionPane.showMessageDialog(this, mensagem + "\nMotivo: " + e.getMessage() + dica,
                 "Erro", JOptionPane.ERROR_MESSAGE);
     }
 }
