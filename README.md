@@ -205,6 +205,21 @@ ORDER BY id;
 > **Por que não existem V6.0.0 a V9.0.0?** Depois da V5.1.0, a disciplina antecipou herança, polimorfismo, classes abstratas e interfaces. Esses conteúdos foram estudados em atividades separadas e **não entraram no código da Agenda**. Por isso o projeto principal vai direto da V5.1.0 para a V10.0.0.
 
 <details>
+<summary><b>O que mudou na V10.0.0</b></summary>
+
+- A persistência em `contatos.txt` foi trocada pelo banco **MySQL**, com **JDBC**.
+- Criação da classe `Conexao`, que concentra o acesso ao MySQL.
+- Criação da classe `InicializadorBanco`, que verifica `dbAgenda` e `tbContato` e pede autorização antes de criá-los.
+- O `ContatoDAO` passou a executar o CRUD com `PreparedStatement`, `ResultSet` e `try-with-resources`.
+- A classe `Contato` ganhou o atributo `id`.
+- Pesquisa por **ID** e por **nome** (com `LIKE`).
+- Atualização e exclusão sempre pelo ID do registro escolhido.
+- Não é mais necessário salvar ao sair.
+- A arquitetura MVC da V5.1.0 foi mantida.
+
+</details>
+
+<details>
 <summary><b>O que mudou na V11.0.0</b></summary>
 
 - O terminal foi substituído por uma **janela Swing** (`AgendaFrame`).
@@ -218,13 +233,14 @@ ORDER BY id;
 </details>
 
 <details>
-<summary><b>O que mudou na V14.0.0</b></summary>
+<summary><b>O que mudou na V12.0.0</b></summary>
 
-- Criação do `build.bat`, que compila o projeto e gera o executável `dist/AgendaContatos.jar`.
-- Criação do `manifest.txt`, que informa ao Java qual classe iniciar (`br.edu.principal.Principal`) e onde está o driver do MySQL (`lib/`).
-- O script copia o driver para `dist/lib/`, ao lado do `.jar`.
-- As pastas `build/` e `dist/` são geradas a cada execução e ficam no `.gitignore`, fora do repositório.
-- O código da aplicação **não mudou**: só foi acrescentada a forma de distribuí-lo.
+- A janela ganhou os botões **Atualizar** e **Excluir**, que completam o CRUD.
+- Ao escolher uma linha da tabela (`ListSelectionListener`), os dados do contato vão para o formulário.
+- Atualizar e excluir usam o **ID** do contato escolhido, como no restante do projeto.
+- A exclusão pede confirmação com `JOptionPane`.
+- Os botões Atualizar e Excluir ficam desabilitados enquanto nenhum contato está escolhido.
+- As mensagens de erro do MySQL avisam quando o problema parece ser a conexão (MySQL desligado).
 
 </details>
 
@@ -244,29 +260,13 @@ ORDER BY id;
 </details>
 
 <details>
-<summary><b>O que mudou na V12.0.0</b></summary>
+<summary><b>O que mudou na V14.0.0</b></summary>
 
-- A janela ganhou os botões **Atualizar** e **Excluir**, que completam o CRUD.
-- Ao escolher uma linha da tabela (`ListSelectionListener`), os dados do contato vão para o formulário.
-- Atualizar e excluir usam o **ID** do contato escolhido, como no restante do projeto.
-- A exclusão pede confirmação com `JOptionPane`.
-- Os botões Atualizar e Excluir ficam desabilitados enquanto nenhum contato está escolhido.
-- As mensagens de erro do MySQL avisam quando o problema parece ser a conexão (MySQL desligado).
-
-</details>
-
-<details>
-<summary><b>O que mudou na V10.0.0</b></summary>
-
-- A persistência em `contatos.txt` foi trocada pelo banco **MySQL**, com **JDBC**.
-- Criação da classe `Conexao`, que concentra o acesso ao MySQL.
-- Criação da classe `InicializadorBanco`, que verifica `dbAgenda` e `tbContato` e pede autorização antes de criá-los.
-- O `ContatoDAO` passou a executar o CRUD com `PreparedStatement`, `ResultSet` e `try-with-resources`.
-- A classe `Contato` ganhou o atributo `id`.
-- Pesquisa por **ID** e por **nome** (com `LIKE`).
-- Atualização e exclusão sempre pelo ID do registro escolhido.
-- Não é mais necessário salvar ao sair.
-- A arquitetura MVC da V5.1.0 foi mantida.
+- Criação do `build.bat`, que compila o projeto e gera o executável `dist/AgendaContatos.jar`.
+- Criação do `manifest.txt`, que informa ao Java qual classe iniciar (`br.edu.principal.Principal`) e onde está o driver do MySQL (`lib/`).
+- O script copia o driver para `dist/lib/`, ao lado do `.jar`.
+- As pastas `build/` e `dist/` são geradas a cada execução e ficam no `.gitignore`, fora do repositório.
+- O código da aplicação **não mudou**: só foi acrescentada a forma de distribuí-lo.
 
 </details>
 
