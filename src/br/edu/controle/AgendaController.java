@@ -5,7 +5,6 @@ import java.util.List;
 
 import br.edu.dao.ContatoDAO;
 import br.edu.modelo.Contato;
-import br.edu.visao.AgendaView;
 
 public class AgendaController {
 

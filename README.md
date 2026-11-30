@@ -5,7 +5,7 @@
 ![Java](https://img.shields.io/badge/Java-21-orange?style=flat-square&logo=openjdk)
 ![MySQL](https://img.shields.io/badge/MySQL-JDBC-blue?style=flat-square&logo=mysql&logoColor=white)
 ![IFCE](https://img.shields.io/badge/IFCE-Campus%20Maranguape-green?style=flat-square)
-![Versão](https://img.shields.io/badge/vers%C3%A3o-v12.0.0-blue?style=flat-square)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-v13.0.0-blue?style=flat-square)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-lightgrey?style=flat-square)
 
 ---
@@ -16,7 +16,7 @@ Aplicação em **Java**, com **interface gráfica (Swing)**, para gerenciar cont
 
 O projeto foi construído de forma **incremental**: cada versão parte da anterior e acrescenta um conceito novo da disciplina, indo de variáveis simples até o padrão **MVC** com persistência em banco de dados **MySQL** usando **JDBC** e **DAO**, e agora com uma janela feita em **Swing**.
 
-Este repositório contém a **versão atual (V12.0.0)**. As versões antigas, em pastas separadas (`v0.0.0` até `v3.3.0`), estão na branch [`backup-pastas-separadas`](https://github.com/wilsonStack/Agenda_contatos/tree/backup-pastas-separadas).
+Este repositório contém a **versão atual (V13.0.0)**. As versões antigas, em pastas separadas (`v0.0.0` até `v3.3.0`), estão na branch [`backup-pastas-separadas`](https://github.com/wilsonStack/Agenda_contatos/tree/backup-pastas-separadas).
 
 ---
 
@@ -32,7 +32,7 @@ Este repositório contém a **versão atual (V12.0.0)**. As versões antigas, em
 | **Criar banco** | Verifica `dbAgenda` e `tbContato` e pede autorização para criá-los | `InicializadorBanco` |
 | **Sobre** | Mostra informações do sistema | `AgendaView.mostrarSobre()` |
 
-> **Na janela (V12)**, é possível **listar**, **pesquisar** (por ID ou nome), **adicionar**, **atualizar** e **excluir** contatos. Para atualizar ou excluir, escolha o contato na tabela: os dados vão para o formulário. A exclusão pede confirmação. A classe `AgendaView` (menu no terminal da V10) continua no projeto, mas não é mais usada pela `Principal`.
+> **Na janela (V12)**, é possível **listar**, **pesquisar** (por ID ou nome), **adicionar**, **atualizar** e **excluir** contatos. Para atualizar ou excluir, escolha o contato na tabela: os dados vão para o formulário. A exclusão pede confirmação. Desde a V13, nome, celular e e-mail são **validados** antes de gravar (classe `ValidadorContato`).
 
 ---
 
@@ -72,10 +72,10 @@ Agenda_contatos/
 │           │   └── Contato.java              # Model
 │           ├── visao/
 │           │   ├── AgendaFrame.java          # View (janela Swing)
-│           │   ├── ContatoTableModel.java    # Dados da tabela da janela
-│           │   └── AgendaView.java           # View antiga (terminal), não usada
+│           │   └── ContatoTableModel.java    # Dados da tabela da janela
 │           ├── controle/
-│           │   └── AgendaController.java     # Controller
+│           │   ├── AgendaController.java     # Controller
+│           │   └── ValidadorContato.java     # Regras de validação
 │           ├── dao/
 │           │   └── ContatoDAO.java           # Acesso ao banco (SQL)
 │           └── conexao/
@@ -92,12 +92,12 @@ Agenda_contatos/
 ## :building_construction: Arquitetura (MVC + DAO)
 
 ```text
-Principal  (cria os objetos, conecta as dependências e chama view.iniciar())
+Principal  (cria os objetos, conecta as dependências e abre a janela)
    │
    ├── Conexao + InicializadorBanco   → verifica dbAgenda e tbContato
    │
-   ├── AgendaView (View)              → menu, leitura do teclado, mensagens na tela
-   │     └── AgendaController         → operações do CRUD
+   ├── AgendaFrame (View)             → janela Swing: tabela, formulário e botões
+   │     └── AgendaController         → operações do CRUD (+ ValidadorContato)
    │           └── ContatoDAO         → comandos SQL no MySQL (JDBC)
    │
    └── Contato (Model)                → entidade usada por todas as camadas
@@ -107,8 +107,10 @@ Principal  (cria os objetos, conecta as dependências e chama view.iniciar())
 | :--- | :--- | :--- |
 | `Principal` | `principal` | Prepara as dependências e inicia a aplicação |
 | `Contato` | `modelo` | Representa um contato: `id`, nome, celular e e-mail |
-| `AgendaView` | `visao` | Controla o menu, lê os dados e mostra os resultados |
+| `AgendaFrame` | `visao` | Janela Swing: mostra a tabela, lê o formulário e trata os botões |
+| `ContatoTableModel` | `visao` | Entrega a lista de contatos para a tabela da janela |
 | `AgendaController` | `controle` | Coordena adicionar, listar, pesquisar, atualizar e excluir |
+| `ValidadorContato` | `controle` | Confere nome, celular e e-mail antes de gravar |
 | `ContatoDAO` | `dao` | Executa os comandos SQL e converte registros em `Contato` |
 | `Conexao` | `conexao` | Fornece conexões JDBC com o servidor e com `dbAgenda` |
 | `InicializadorBanco` | `conexao` | Verifica o banco e a tabela e os cria quando autorizado |
@@ -169,7 +171,8 @@ ORDER BY id;
 | **V5.1.0** | MVC completo | View controla o menu, métodos `executar*()`, `Principal` simplificada |
 | **V10.0.0** | JDBC e MySQL | Banco de dados relacional, `Conexao`, `InicializadorBanco`, pesquisa por ID e nome |
 | **V11.0.0** | Interface gráfica Swing | `JFrame`, `JTable`, `AbstractTableModel`, eventos (`ActionListener`), `JOptionPane` |
-| **V12.0.0** :white_check_mark: | Swing + MySQL | CRUD completo na janela, seleção na tabela (`ListSelectionListener`), confirmação de exclusão, erros de conexão |
+| **V12.0.0** | Swing + MySQL | CRUD completo na janela, seleção na tabela (`ListSelectionListener`), confirmação de exclusão, erros de conexão |
+| **V13.0.0** :white_check_mark: | Refinamento | Validação com expressões regulares (`Pattern`), remoção do código não usado, redução de repetição |
 
 > **Por que não existem V6.0.0 a V9.0.0?** Depois da V5.1.0, a disciplina antecipou herança, polimorfismo, classes abstratas e interfaces. Esses conteúdos foram estudados em atividades separadas e **não entraram no código da Agenda**. Por isso o projeto principal vai direto da V5.1.0 para a V10.0.0.
 
@@ -183,6 +186,21 @@ ORDER BY id;
 - A confirmação para criar o banco e a tabela passou a usar caixas de diálogo (`JOptionPane`).
 - A `Principal` abre a janela na thread do Swing (`SwingUtilities.invokeLater`).
 - O Controller, o DAO e o Model **não mudaram**: só a camada de apresentação foi trocada.
+
+</details>
+
+<details>
+<summary><b>O que mudou na V13.0.0</b></summary>
+
+- Criação da classe `ValidadorContato`, que confere os dados antes de gravar no banco:
+  - **nome** obrigatório, com até 100 caracteres;
+  - **celular** opcional, só com números, espaço, parênteses, `+` e `-`, até 20 caracteres;
+  - **e-mail** opcional, no formato `nome@dominio.com`, até 100 caracteres.
+- Os limites de tamanho seguem as colunas da tabela `tbContato`.
+- Quando há erro, a janela mostra todas as mensagens de uma vez.
+- Remoção da classe `AgendaView` (menu do terminal), que não era mais usada.
+- O `AgendaController` deixou de importar uma classe da View, que ele não precisava.
+- Os métodos de adicionar e atualizar da janela deixaram de repetir código: ambos usam `lerFormulario()`.
 
 </details>
 
@@ -232,9 +250,9 @@ ORDER BY id;
 
 ## :crystal_ball: Próxima versão
 
-**V13.0.0 — Refinamento**
+**V14.0.0 — Empacotamento**
 
-Revisão da arquitetura, da organização e da qualidade do código: validação dos campos, remoção do que não é mais usado e ajustes na estrutura do projeto.
+Geração de um arquivo `.jar` executável da aplicação, com o driver do MySQL, e instruções para distribuir e executar o programa final.
 
 ---
 

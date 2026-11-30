@@ -20,6 +20,7 @@ import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 
 import br.edu.controle.AgendaController;
+import br.edu.controle.ValidadorContato;
 import br.edu.modelo.Contato;
 
 // V11.0.0 - Interface gráfica com Java Swing (View).
@@ -183,16 +184,11 @@ public class AgendaFrame extends JFrame {
     }
 
     private void adicionar() {
-        String nome = txtNome.getText().trim();
+        Contato contato = lerFormulario(0);
 
-        if (nome.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "O nome é obrigatório.",
-                    "Campo vazio", JOptionPane.WARNING_MESSAGE);
-            txtNome.requestFocus();
+        if (contato == null) {
             return;
         }
-
-        Contato contato = new Contato(nome, txtCelular.getText().trim(), txtEmail.getText().trim());
 
         try {
             if (controller.adicionarContato(contato)) {
@@ -218,17 +214,11 @@ public class AgendaFrame extends JFrame {
             return;
         }
 
-        String nome = txtNome.getText().trim();
+        Contato contato = lerFormulario(escolhido.getId());
 
-        if (nome.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "O nome é obrigatório.",
-                    "Campo vazio", JOptionPane.WARNING_MESSAGE);
-            txtNome.requestFocus();
+        if (contato == null) {
             return;
         }
-
-        Contato contato = new Contato(escolhido.getId(), nome,
-                txtCelular.getText().trim(), txtEmail.getText().trim());
 
         try {
             if (controller.atualizarContato(contato)) {
@@ -274,6 +264,24 @@ public class AgendaFrame extends JFrame {
         } catch (SQLException e) {
             mostrarErro("Não foi possível excluir o contato.", e);
         }
+    }
+
+    // V13 - Monta o contato com os dados do formulário e valida.
+    // Se houver problema, mostra as mensagens e devolve null.
+    private Contato lerFormulario(int id) {
+        Contato contato = new Contato(id, txtNome.getText().trim(),
+                txtCelular.getText().trim(), txtEmail.getText().trim());
+
+        List<String> erros = ValidadorContato.validar(contato);
+
+        if (!erros.isEmpty()) {
+            JOptionPane.showMessageDialog(this, String.join("\n", erros),
+                    "Dados inválidos", JOptionPane.WARNING_MESSAGE);
+            txtNome.requestFocus();
+            return null;
+        }
+
+        return contato;
     }
 
     // Devolve o contato da linha escolhida, ou null se nenhuma estiver escolhida.
