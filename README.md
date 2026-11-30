@@ -2,9 +2,10 @@
 
 > **IFCE – Campus Maranguape** · Disciplina de **Programação Orientada a Objetos (POO)**
 
-![Java](https://img.shields.io/badge/Java-17%2B-orange?style=flat-square&logo=openjdk)
+![Java](https://img.shields.io/badge/Java-21-orange?style=flat-square&logo=openjdk)
+![MySQL](https://img.shields.io/badge/MySQL-JDBC-blue?style=flat-square&logo=mysql&logoColor=white)
 ![IFCE](https://img.shields.io/badge/IFCE-Campus%20Maranguape-green?style=flat-square)
-![Versão](https://img.shields.io/badge/vers%C3%A3o-v5.1.0-blue?style=flat-square)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-v10.0.0-blue?style=flat-square)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-lightgrey?style=flat-square)
 
 ---
@@ -13,9 +14,9 @@
 
 Aplicação de terminal em **Java** para cadastrar, listar, pesquisar, atualizar e excluir contatos (nome, celular e e-mail).
 
-O projeto foi construído de forma **incremental**: cada versão parte da anterior e acrescenta um conceito novo da disciplina, indo de variáveis simples até o padrão **MVC** com persistência em arquivo usando **DAO**.
+O projeto foi construído de forma **incremental**: cada versão parte da anterior e acrescenta um conceito novo da disciplina, indo de variáveis simples até o padrão **MVC** com persistência em banco de dados **MySQL** usando **JDBC** e **DAO**.
 
-Este repositório contém a **versão atual (V5.1.0)**. As versões antigas, em pastas separadas (`v0.0.0` até `v3.3.0`), estão na branch [`backup-pastas-separadas`](https://github.com/wilsonStack/Agenda_contatos/tree/backup-pastas-separadas).
+Este repositório contém a **versão atual (V10.0.0)**. As versões antigas, em pastas separadas (`v0.0.0` até `v3.3.0`), estão na branch [`backup-pastas-separadas`](https://github.com/wilsonStack/Agenda_contatos/tree/backup-pastas-separadas).
 
 ---
 
@@ -23,13 +24,12 @@ Este repositório contém a **versão atual (V5.1.0)**. As versões antigas, em 
 
 | Funcionalidade | O que faz | Onde fica |
 | :--- | :--- | :--- |
-| **Adicionar** | Cadastra um contato com nome, celular e e-mail | `AgendaController.adicionarContato()` |
-| **Listar** | Mostra todos os contatos cadastrados | `AgendaController.listarContatos()` |
-| **Pesquisar** | Busca um contato pelo nome (sem diferenciar maiúsculas e minúsculas) | `AgendaController.pesquisarContato()` |
-| **Atualizar** | Substitui nome, celular e e-mail de um contato existente | `AgendaController.atualizarContato()` |
-| **Excluir** | Remove um contato depois de pedir confirmação (S/N) | `AgendaController.excluirContato()` |
-| **Carregar** | Lê os contatos de `contatos.txt` ao iniciar | `ContatoDAO.carregarContatos()` |
-| **Salvar** | Grava os contatos em `contatos.txt` ao escolher **Sair** | `ContatoDAO.salvarContatos()` |
+| **Adicionar** | Cadastra um contato com nome, celular e e-mail no banco | `AgendaController` / `ContatoDAO` |
+| **Listar** | Mostra todos os contatos cadastrados | `AgendaController` / `ContatoDAO` |
+| **Pesquisar** | Busca por **ID** ou por **nome** (aceita parte do nome) | `AgendaView` / `ContatoDAO` |
+| **Atualizar** | Altera um contato localizado por ID ou nome, identificando o registro pelo ID | `AgendaController` / `ContatoDAO` |
+| **Excluir** | Remove um contato depois de pedir confirmação (S/N), pelo ID | `AgendaController` / `ContatoDAO` |
+| **Criar banco** | Verifica `dbAgenda` e `tbContato` e pede autorização para criá-los | `InicializadorBanco` |
 | **Sobre** | Mostra informações do sistema | `AgendaView.mostrarSobre()` |
 
 Menu exibido no terminal:
@@ -48,29 +48,24 @@ Menu exibido no terminal:
 
 ## :rocket: Como executar
 
-**Requisito:** JDK 17 ou superior.
+**Requisitos:**
+
+- JDK 21 (ou compatível com a configuração do projeto).
+- MySQL Server instalado e em execução.
+- Driver **MySQL Connector/J** (o `.jar` está na pasta `lib/`).
+
+O projeto usa Java tradicional, **sem Maven**. O `.jar` precisa estar nas bibliotecas do projeto na IDE.
 
 ### Pela IDE (IntelliJ IDEA ou Eclipse)
 
-1. Abra a pasta do projeto na IDE.
-2. Se a IDE pedir, marque a pasta `src` como pasta de código-fonte.
-3. Execute o método `main()` da classe `br.edu.principal.Principal`.
+1. Inicie o servidor MySQL.
+2. Abra a pasta do projeto na IDE.
+3. Adicione o arquivo `lib/mysql-connector-j-*.jar` às bibliotecas do projeto (Build Path no Eclipse, ou *Project Structure > Libraries* no IntelliJ).
+4. Confira o usuário e a senha na classe `Conexao`. Não publique senhas reais no repositório.
+5. Execute o método `main()` da classe `br.edu.principal.Principal`.
+6. Autorize, se for pedido, a criação do banco `dbAgenda` e da tabela `tbContato`.
 
-### Pelo terminal
-
-Na raiz do projeto, compile:
-
-```bash
-javac -d bin src/br/edu/modelo/Contato.java src/br/edu/dao/ContatoDAO.java src/br/edu/controle/AgendaController.java src/br/edu/visao/AgendaView.java src/br/edu/principal/Principal.java
-```
-
-Depois execute:
-
-```bash
-java -cp bin br.edu.principal.Principal
-```
-
-> **Importante:** execute a partir da raiz do projeto. O arquivo `contatos.txt` é procurado na pasta de onde o programa foi iniciado.
+> **Importante:** o servidor MySQL precisa estar ligado antes de executar a aplicação.
 
 ---
 
@@ -82,16 +77,20 @@ Agenda_contatos/
 │   └── br/
 │       └── edu/
 │           ├── principal/
-│           │   └── Principal.java          # Ponto de entrada (main)
+│           │   └── Principal.java            # Ponto de entrada (main)
 │           ├── modelo/
-│           │   └── Contato.java            # Model
+│           │   └── Contato.java              # Model
 │           ├── visao/
-│           │   └── AgendaView.java         # View
+│           │   └── AgendaView.java           # View
 │           ├── controle/
-│           │   └── AgendaController.java   # Controller
-│           └── dao/
-│               └── ContatoDAO.java         # Persistência em arquivo
-├── contatos.txt                            # Dados de exemplo
+│           │   └── AgendaController.java     # Controller
+│           ├── dao/
+│           │   └── ContatoDAO.java           # Acesso ao banco (SQL)
+│           └── conexao/
+│               ├── Conexao.java              # Conexões JDBC
+│               └── InicializadorBanco.java   # Cria banco e tabela
+├── lib/
+│   └── mysql-connector-j-*.jar               # Driver do MySQL
 ├── LICENSE
 └── README.md
 ```
@@ -103,61 +102,55 @@ Agenda_contatos/
 ```text
 Principal  (cria os objetos, conecta as dependências e chama view.iniciar())
    │
-   ├── AgendaView (View)          → menu, leitura do teclado, mensagens na tela
-   │     └── AgendaController     → operações do CRUD sobre a lista de contatos
-   │           └── ContatoDAO     → leitura e gravação de contatos.txt
+   ├── Conexao + InicializadorBanco   → verifica dbAgenda e tbContato
    │
-   └── Contato (Model)            → entidade usada por todas as camadas
+   ├── AgendaView (View)              → menu, leitura do teclado, mensagens na tela
+   │     └── AgendaController         → operações do CRUD
+   │           └── ContatoDAO         → comandos SQL no MySQL (JDBC)
+   │
+   └── Contato (Model)                → entidade usada por todas as camadas
 ```
 
 | Classe | Pacote | Responsabilidade |
 | :--- | :--- | :--- |
-| `Principal` | `principal` | Cria a lista, o DAO, o Controller e a View, e inicia a aplicação |
-| `Contato` | `modelo` | Representa um contato: atributos privados, construtores, getters e setters |
-| `AgendaView` | `visao` | Controla o menu (`iniciar()`), lê os dados e mostra os resultados |
-| `AgendaController` | `controle` | Executa adicionar, listar, pesquisar, atualizar, excluir e salvar |
-| `ContatoDAO` | `dao` | Carrega e salva os contatos no arquivo informado no construtor |
-
-Fluxo de uma operação (exemplo: adicionar):
-
-```text
-Usuário escolhe 1 → AgendaView.executarInclusao() → lerContato()
-                  → AgendaController.adicionarContato(contato)
-                  → contato entra na List<Contato>
-```
-
-A classe `Principal` só monta as peças e entrega o controle para a View:
-
-```java
-List<Contato> contatos = new ArrayList<>();
-
-ContatoDAO dao = new ContatoDAO("contatos.txt");
-dao.carregarContatos(contatos);
-
-AgendaController controller = new AgendaController(contatos, dao);
-
-Scanner sc = new Scanner(System.in);
-AgendaView view = new AgendaView(sc, controller);
-
-view.iniciar();
-
-sc.close();
-```
+| `Principal` | `principal` | Prepara as dependências e inicia a aplicação |
+| `Contato` | `modelo` | Representa um contato: `id`, nome, celular e e-mail |
+| `AgendaView` | `visao` | Controla o menu, lê os dados e mostra os resultados |
+| `AgendaController` | `controle` | Coordena adicionar, listar, pesquisar, atualizar e excluir |
+| `ContatoDAO` | `dao` | Executa os comandos SQL e converte registros em `Contato` |
+| `Conexao` | `conexao` | Fornece conexões JDBC com o servidor e com `dbAgenda` |
+| `InicializadorBanco` | `conexao` | Verifica o banco e a tabela e os cria quando autorizado |
 
 ---
 
 ## :floppy_disk: Persistência
 
-Os contatos ficam em `contatos.txt`, um por linha, no formato `nome;celular;email`:
+Os contatos ficam no **MySQL**. A aplicação usa o banco `dbAgenda` e a tabela `tbContato`:
 
-```text
-Maria Souza;85999999999;maria@email.com
-João Lima;85988888888;joao@email.com
+| Coluna | Tipo | Descrição |
+| :--- | :--- | :--- |
+| `id` | `INT AUTO_INCREMENT PRIMARY KEY` | Identificador único, gerado pelo banco |
+| `nome` | `VARCHAR(100) NOT NULL` | Nome do contato |
+| `cel` | `VARCHAR(20)` | Número de celular |
+| `email` | `VARCHAR(100)` | Endereço de e-mail |
+
+O atributo Java `celular` corresponde à coluna `cel`.
+
+- Cada inclusão, atualização ou exclusão é gravada **direto no banco**.
+- **Não é preciso salvar ao sair**: os contatos continuam lá quando a aplicação é reiniciada.
+- A pesquisa por nome usa `LIKE`, então encontra nomes que **contenham** o texto digitado.
+- Como nomes podem se repetir, **atualizar e excluir usam o ID** do contato escolhido.
+- O arquivo `contatos.txt` das versões antigas deixou de ser usado.
+
+Para conferir os registros no MySQL Workbench:
+
+```sql
+USE dbAgenda;
+
+SELECT id, nome, cel, email
+FROM tbContato
+ORDER BY id;
 ```
-
-- **Ao iniciar:** o `ContatoDAO` lê o arquivo. Linhas que não têm exatamente 3 campos preenchidos são ignoradas, com o aviso `Registro inválido ignorado`.
-- **Ao sair (opção 6):** os contatos são gravados no arquivo. Se a gravação falhar, a aplicação avisa e continua aberta.
-- As alterações só são gravadas na opção **Sair**. Se o programa for fechado de outro jeito, as mudanças daquela execução se perdem.
 
 ---
 
@@ -181,19 +174,23 @@ João Lima;85988888888;joao@email.com
 | **V4.0.0** | DAO e pacotes | `ContatoDAO`, organização em pacotes, `import` |
 | **V4.1.0** | DAO orientado a objetos | Construtor e métodos de instância, caminho do arquivo configurável |
 | **V5.0.0** | MVC | `AgendaController`, `AgendaView`, injeção de dependência, confirmação na exclusão |
-| **V5.1.0** :white_check_mark: | MVC completo | View controla o menu, métodos `executar*()`, `Principal` simplificada |
+| **V5.1.0** | MVC completo | View controla o menu, métodos `executar*()`, `Principal` simplificada |
+| **V10.0.0** :white_check_mark: | JDBC e MySQL | Banco de dados relacional, `Conexao`, `InicializadorBanco`, pesquisa por ID e nome |
+
+> **Por que não existem V6.0.0 a V9.0.0?** Depois da V5.1.0, a disciplina antecipou herança, polimorfismo, classes abstratas e interfaces. Esses conteúdos foram estudados em atividades separadas e **não entraram no código da Agenda**. Por isso o projeto principal vai direto da V5.1.0 para a V10.0.0.
 
 <details>
-<summary><b>O que mudou na V5.1.0</b></summary>
+<summary><b>O que mudou na V10.0.0</b></summary>
 
-- O controle do menu saiu da `Principal` e foi para a `AgendaView` (método `iniciar()`).
-- A View recebe o Controller pelo construtor.
-- Cada operação do CRUD ganhou um método `executar*()` na View.
-- Entrada de dados e mensagens ficaram centralizadas na View.
-- As funções de apresentação da classe `Uteis` foram para a `AgendaView`, e `Uteis` foi removida.
-- A `Principal` ficou responsável só por criar e conectar os componentes.
-- Atualização e exclusão reutilizam o método de pesquisa.
-- A persistência em TXT com DAO foi mantida.
+- A persistência em `contatos.txt` foi trocada pelo banco **MySQL**, com **JDBC**.
+- Criação da classe `Conexao`, que concentra o acesso ao MySQL.
+- Criação da classe `InicializadorBanco`, que verifica `dbAgenda` e `tbContato` e pede autorização antes de criá-los.
+- O `ContatoDAO` passou a executar o CRUD com `PreparedStatement`, `ResultSet` e `try-with-resources`.
+- A classe `Contato` ganhou o atributo `id`.
+- Pesquisa por **ID** e por **nome** (com `LIKE`).
+- Atualização e exclusão sempre pelo ID do registro escolhido.
+- Não é mais necessário salvar ao sair.
+- A arquitetura MVC da V5.1.0 foi mantida.
 
 </details>
 
@@ -206,17 +203,19 @@ João Lima;85988888888;joao@email.com
 - Injeção de dependência por construtor
 - Encapsulamento
 - Coleções (`List` e `ArrayList`)
-- Leitura e gravação de arquivos com `java.io`
-- Tratamento de exceções com `try-with-resources`
+- Banco de dados relacional, tabelas e chave primária
+- SQL (`CREATE`, `INSERT`, `SELECT`, `UPDATE`, `DELETE`)
+- JDBC: `Connection`, `DriverManager`, `PreparedStatement` e `ResultSet`
+- Tratamento de exceções (`SQLException`) e `try-with-resources`
 - Organização em pacotes e camadas
 
 ---
 
 ## :crystal_ball: Próxima versão
 
-**V6.0.0 — JDBC + MySQL**
+**V11.0.0 — Interface gráfica com Java Swing**
 
-A persistência em TXT será trocada por um banco de dados **MySQL**, usando **JDBC**. A mudança fica concentrada na camada DAO: a View e o Controller continuam iguais. Essa é a vantagem de separar as responsabilidades.
+A interação no terminal será trocada por uma **interface gráfica com Swing**. A organização em MVC e a camada DAO continuam, e as mudanças ficam na parte de apresentação. A integração da interface com o MySQL será consolidada na **V12.0.0**.
 
 ---
 
