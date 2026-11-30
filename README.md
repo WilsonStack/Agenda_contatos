@@ -5,18 +5,18 @@
 ![Java](https://img.shields.io/badge/Java-21-orange?style=flat-square&logo=openjdk)
 ![MySQL](https://img.shields.io/badge/MySQL-JDBC-blue?style=flat-square&logo=mysql&logoColor=white)
 ![IFCE](https://img.shields.io/badge/IFCE-Campus%20Maranguape-green?style=flat-square)
-![Versão](https://img.shields.io/badge/vers%C3%A3o-v10.0.0-blue?style=flat-square)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-v11.0.0-blue?style=flat-square)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-lightgrey?style=flat-square)
 
 ---
 
 ## :pushpin: Sobre o projeto
 
-Aplicação de terminal em **Java** para cadastrar, listar, pesquisar, atualizar e excluir contatos (nome, celular e e-mail).
+Aplicação em **Java**, com **interface gráfica (Swing)**, para gerenciar contatos (nome, celular e e-mail) guardados no MySQL.
 
-O projeto foi construído de forma **incremental**: cada versão parte da anterior e acrescenta um conceito novo da disciplina, indo de variáveis simples até o padrão **MVC** com persistência em banco de dados **MySQL** usando **JDBC** e **DAO**.
+O projeto foi construído de forma **incremental**: cada versão parte da anterior e acrescenta um conceito novo da disciplina, indo de variáveis simples até o padrão **MVC** com persistência em banco de dados **MySQL** usando **JDBC** e **DAO**, e agora com uma janela feita em **Swing**.
 
-Este repositório contém a **versão atual (V10.0.0)**. As versões antigas, em pastas separadas (`v0.0.0` até `v3.3.0`), estão na branch [`backup-pastas-separadas`](https://github.com/wilsonStack/Agenda_contatos/tree/backup-pastas-separadas).
+Este repositório contém a **versão atual (V11.0.0)**. As versões antigas, em pastas separadas (`v0.0.0` até `v3.3.0`), estão na branch [`backup-pastas-separadas`](https://github.com/wilsonStack/Agenda_contatos/tree/backup-pastas-separadas).
 
 ---
 
@@ -32,17 +32,7 @@ Este repositório contém a **versão atual (V10.0.0)**. As versões antigas, em
 | **Criar banco** | Verifica `dbAgenda` e `tbContato` e pede autorização para criá-los | `InicializadorBanco` |
 | **Sobre** | Mostra informações do sistema | `AgendaView.mostrarSobre()` |
 
-Menu exibido no terminal:
-
-```text
-1 - Adicionar contato
-2 - Listar contatos
-3 - Procurar contato
-4 - Alterar contato
-5 - Excluir contato
-6 - Sair
-7 - Sobre
-```
+> **Na V11**, a janela já permite **listar**, **pesquisar** (por ID ou nome) e **adicionar** contatos. **Atualizar** e **excluir** pela janela chegam na **V12.0.0**. A classe `AgendaView` (menu no terminal da V10) continua no projeto, mas não é mais usada pela `Principal`.
 
 ---
 
@@ -81,7 +71,9 @@ Agenda_contatos/
 │           ├── modelo/
 │           │   └── Contato.java              # Model
 │           ├── visao/
-│           │   └── AgendaView.java           # View
+│           │   ├── AgendaFrame.java          # View (janela Swing)
+│           │   ├── ContatoTableModel.java    # Dados da tabela da janela
+│           │   └── AgendaView.java           # View antiga (terminal), não usada
 │           ├── controle/
 │           │   └── AgendaController.java     # Controller
 │           ├── dao/
@@ -175,9 +167,23 @@ ORDER BY id;
 | **V4.1.0** | DAO orientado a objetos | Construtor e métodos de instância, caminho do arquivo configurável |
 | **V5.0.0** | MVC | `AgendaController`, `AgendaView`, injeção de dependência, confirmação na exclusão |
 | **V5.1.0** | MVC completo | View controla o menu, métodos `executar*()`, `Principal` simplificada |
-| **V10.0.0** :white_check_mark: | JDBC e MySQL | Banco de dados relacional, `Conexao`, `InicializadorBanco`, pesquisa por ID e nome |
+| **V10.0.0** | JDBC e MySQL | Banco de dados relacional, `Conexao`, `InicializadorBanco`, pesquisa por ID e nome |
+| **V11.0.0** :white_check_mark: | Interface gráfica Swing | `JFrame`, `JTable`, `AbstractTableModel`, eventos (`ActionListener`), `JOptionPane` |
 
 > **Por que não existem V6.0.0 a V9.0.0?** Depois da V5.1.0, a disciplina antecipou herança, polimorfismo, classes abstratas e interfaces. Esses conteúdos foram estudados em atividades separadas e **não entraram no código da Agenda**. Por isso o projeto principal vai direto da V5.1.0 para a V10.0.0.
+
+<details>
+<summary><b>O que mudou na V11.0.0</b></summary>
+
+- O terminal foi substituído por uma **janela Swing** (`AgendaFrame`).
+- Criação da classe `ContatoTableModel`, que alimenta a tabela (`JTable`) com a lista de contatos.
+- A janela tem campo de busca (por nome ou ID), tabela de contatos e formulário para adicionar.
+- Os botões usam eventos (`ActionListener`) para chamar o `AgendaController`.
+- A confirmação para criar o banco e a tabela passou a usar caixas de diálogo (`JOptionPane`).
+- A `Principal` abre a janela na thread do Swing (`SwingUtilities.invokeLater`).
+- O Controller, o DAO e o Model **não mudaram**: só a camada de apresentação foi trocada.
+
+</details>
 
 <details>
 <summary><b>O que mudou na V10.0.0</b></summary>
@@ -213,9 +219,9 @@ ORDER BY id;
 
 ## :crystal_ball: Próxima versão
 
-**V11.0.0 — Interface gráfica com Java Swing**
+**V12.0.0 — Swing + MySQL**
 
-A interação no terminal será trocada por uma **interface gráfica com Swing**. A organização em MVC e a camada DAO continuam, e as mudanças ficam na parte de apresentação. A integração da interface com o MySQL será consolidada na **V12.0.0**.
+A janela vai ganhar **atualizar** e **excluir** (com confirmação), escolhendo o contato na tabela, e um tratamento melhor de erros de conexão com o MySQL.
 
 ---
 
